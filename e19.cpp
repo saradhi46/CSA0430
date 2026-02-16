@@ -1,0 +1,39 @@
+#include <stdio.h>
+#include <pthread.h>
+
+#define ITERATIONS 1000000
+
+long long counter = 0;   // Shared resource
+pthread_mutex_t lock;    // Mutex lock
+
+void* increment(void* arg) {
+    for (int i = 0; i < ITERATIONS; i++) {
+        pthread_mutex_lock(&lock);   // Enter critical section
+        counter++;
+        pthread_mutex_unlock(&lock); // Exit critical section
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+
+    // Initialize mutex
+    pthread_mutex_init(&lock, NULL);
+
+    // Create two threads
+    pthread_create(&t1, NULL, increment, NULL);
+    pthread_create(&t2, NULL, increment, NULL);
+
+    // Wait for threads to finish
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+
+    printf("Final Counter Value: %lld\n", counter);
+
+    // Destroy mutex
+    pthread_mutex_destroy(&lock);
+
+    return 0;
+}
+
